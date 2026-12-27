@@ -4,7 +4,12 @@ export type Status =
   | "retry"
   | "completed"
   | "dead_letter";
-export type Receipt = { event_id: string; duplicate: boolean; status: Status };
+export type Receipt = {
+  event_id: string;
+  account_id: number;
+  duplicate: boolean;
+  status: Status;
+};
 export type Reading = Record<string, unknown>;
 export type EventDetail = {
   event_id: string;

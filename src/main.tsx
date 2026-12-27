@@ -48,6 +48,7 @@ function App() {
     active.current?.abort();
     setBusy(false);
     setAck(undefined);
+    setLast(undefined);
     setDetail(undefined);
     setNotice("");
     setId("");
@@ -171,7 +172,7 @@ function App() {
                 </select>
               </label>
               <label>
-                Generator account
+                Next generated account
                 <select
                   value={account}
                   onChange={(e) => setAccount(Number(e.target.value))}
@@ -181,6 +182,10 @@ function App() {
                 </select>
               </label>
             </div>
+            <p className="account-note">
+              The API key selects the account. The dropdown only affects newly
+              generated payloads.
+            </p>
             <div className="editor">
               <div className="bar">
                 JSON body <span>application/json</span>
@@ -224,9 +229,17 @@ function App() {
                       <span>
                         {ack.value.duplicate ? "Duplicate" : "New event"} ·{" "}
                         {ack.value.status}
+                        {ack.value.account_id !== undefined &&
+                          ` · Account ${ack.value.account_id}`}
                       </span>
                     )}
                   </div>
+                  {last !== body && (
+                    <p>
+                      The receipt is for the previous payload. Send the editor
+                      contents to test your changes.
+                    </p>
+                  )}
                   {!ack.ok && (
                     <div className="error">{formatError(ack.fault)}</div>
                   )}

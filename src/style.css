@@ -205,6 +205,10 @@ h2 {
     13px ui-monospace,
     monospace;
 }
+.account-note {
+  margin: -4px 0 14px;
+  font-size: 13px;
+}
 .editor {
   background: #12273a;
   border-radius: 10px;

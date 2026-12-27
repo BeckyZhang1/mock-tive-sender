@@ -50,6 +50,12 @@ The selector loads all 13 scenarios from the supplied sample file. The editor sh
 | 12 | 202, conflicting UTC warning and preserved epoch |
 | 13 | 422, missing DeviceId |
 
+## Which account sent this?
+
+The password field supplies X-API-Key. The API resolves the account from this key. Check the account in the POST receipt. **Next generated account** only selects the AccountId for the next click on **Generate valid payload**. Existing scenarios and the current editor keep their field values. Resending sends the previous body, including its original AccountId. When the key changes, the console discards the previous receipt and resend buffer. Use **Send payload** with the same editor contents to test a different key.
+
+For a reproducible check, finish #1 using 478 and resend it for HTTP 200 and the original ID. Enter the 999 key and send the unchanged editor for HTTP 403. Paste the 478 event ID and press Refresh for HTTP 404. Scenario #11 omits AccountId, so each key can create a separate event and can see only its own ID.
+
 ## Request lifecycle
 
 ```mermaid
@@ -86,6 +92,6 @@ Vitest covers exact bodies, fixture iteration, generation, cancellation, timeout
 
 ## Release
 
-Use a private repository with read access for the reviewer. The static Render Blueprint builds dist after passing checks. Set VITE_API_BASE_URL to the deployed HTTPS API origin and rebuild whenever it changes. Set that page's exact HTTPS origin in the API's SENDER_ORIGINS. Verify sample 1, duplicate, generated event, #2, #10 and a bad key from the deployed page. Confirm the browser requests the intended host. Keep test keys private and rotate them after evaluation.
+Use a private repository with read access for the reviewer. For the $0 interview deployment, select a personal Vercel Hobby project, use the Vite preset in vercel.json and publish dist after CI passes. The API release guide covers worker quotas and the review deadline. The optional render.reference.yaml describes a separate static hosting alternative. Set VITE_API_BASE_URL to the deployed HTTPS API origin and rebuild whenever it changes. Set that page's exact HTTPS origin in the API's SENDER_ORIGINS. Verify sample 1, duplicate, generated event, #2, #10 and a bad key from the deployed page. Confirm the browser requests the intended host. Keep test keys private and rotate them after evaluation.
 
 For a blank result, check the displayed endpoint, CORS preflight, API /health and worker logs. For 401 check the key. For 403 compare the payload account with the key. For a duplicate, change a field or generate again. If the queue is delayed, copy the UUID and use Refresh after the worker resumes. To change generation live, edit `src/generate.ts`, update its assertions in `src/api.test.ts` and send the result to the API.
