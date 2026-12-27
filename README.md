@@ -1,5 +1,10 @@
 # Mock Tive sender
 
+**[Sender](https://mock-tive-sender-gules.vercel.app) · [API docs](https://paxafe-integration-api-eight.vercel.app/docs) · [Database status](https://paxafe-integration-api-eight.vercel.app/health)**
+
+The review environment uses a separate worker. Start the worker before submitting new data. A 202 receipt stays pending while the worker is off. Use synthetic samples and enter the test key in the sender at runtime.
+
+
 A small React / TypeScript console for sending one snapshot, checking the HTTP receipt, and following the background job to both persisted PAXAFE readings. The public page accepts the reviewer's test key at runtime.
 
 ## Start locally
@@ -39,11 +44,11 @@ The selector loads all 13 scenarios from the supplied sample file. The editor sh
 | 1 | 202, shipment IMEI warning and both example readings |
 | 2 | 422, latitude out of range |
 | 3 | 202, GPS and 5 m High accuracy |
-| 4 | 202, suspicious probe and 4.63 °C |
+| 4 | 202, suspicious probe and 4.63 °C and speed warning if #3 completed first |
 | 5 | 422, missing DeviceId |
 | 6 | 202, confirmed seconds become milliseconds |
 | 7 | 202, Cellular, 500 m Low, suspicious probe |
-| 8 | 422, measurements encoded as strings |
+| 8 | 202, numeric strings converted with a warning |
 | 9 | 422, longitude out of range |
 | 10 | 403, or 202 with account 999 |
 | 11 | 202, omitted account and optional fields |
@@ -90,8 +95,12 @@ npm run preview -- --port 5173 --strictPort
 
 Vitest covers exact bodies, fixture iteration, generation, cancellation, timeouts, account failures, retries and both final states. TypeScript checks the build. GitHub Actions runs these checks, builds the static container and requests its index page. This repository has no database or migration step.
 
+## Validation policies
+
+See [API assumptions](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/ASSUMPTIONS.md) for details. In sample 8 expect 10.5 °C and a conversion warning. In sample 4, after #3, check both the probe and speed warnings. Missing and invalid optional readings can be null. Use a fresh generated snapshot to check processing after a worker restart.
+
 ## Release
 
-Use a private repository with read access for the reviewer. For the $0 interview deployment, select a personal Vercel Hobby project, use the Vite preset in vercel.json and publish dist after CI passes. The API release guide covers worker quotas and the review deadline. The optional render.reference.yaml describes a separate static hosting alternative. Set VITE_API_BASE_URL to the deployed HTTPS API origin and rebuild whenever it changes. Set that page's exact HTTPS origin in the API's SENDER_ORIGINS. Verify sample 1, duplicate, generated event, #2, #10 and a bad key from the deployed page. Confirm the browser requests the intended host. Keep test keys private and rotate them after evaluation.
+Use a Vercel Hobby project, use the Vite preset in vercel.json and publish dist after CI passes. The API release guide covers worker quotas and the review deadline. The optional render.reference.yaml describes a separate static hosting alternative. Set VITE_API_BASE_URL to the deployed HTTPS API origin and rebuild whenever it changes. Set that page's exact HTTPS origin in the API's SENDER_ORIGINS. Verify sample 1, duplicate, generated event, #2, #10 and a bad key from the deployed page. Confirm the browser requests the intended host. Keep test keys private and rotate them after evaluation.
 
-For a blank result, check the displayed endpoint, CORS preflight, API /health and worker logs. For 401 check the key. For 403 compare the payload account with the key. For a duplicate, change a field or generate again. If the queue is delayed, copy the UUID and use Refresh after the worker resumes. To change generation live, edit `src/generate.ts`, update its assertions in `src/api.test.ts` and send the result to the API.
+For a blank result, check the displayed endpoint, CORS preflight, API /health and worker logs. For 401 check the key. For 403 compare the payload account with the key. For a duplicate, change a field or generate again. If the queue is delayed, copy the UUID and use Refresh after the worker resumes.
