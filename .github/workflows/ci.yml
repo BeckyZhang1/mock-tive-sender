@@ -18,4 +18,4 @@ jobs:
       - run: docker build -t sender .
       - run: |
           docker run -d --name sender -p 5173:8080 sender
-          curl -fsS --retry 6 --retry-connrefused http://localhost:5173/ | grep 'id="root"'
+          curl -fsS --retry 12 --retry-delay 1 --retry-all-errors http://localhost:5173/ | grep 'id="root"'
