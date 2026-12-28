@@ -7,13 +7,10 @@ This React app sends a report to the [PAXAFE API](https://github.com/BeckyZhang1
 
 ## Try it
 
-1. Enter the assigned **Test API key**. The page keeps it in memory. Changing it clears the receipt and resend buffer.
-2. Pick one of 13 scenarios or click **Generate valid payload**. Leave **Account ID** blank to inherit the account from the key. The field applies only to the next generated report.
-3. Click **Send payload**. A new report returns HTTP 202 and an event ID. Watch **Processing** for `completed`, then compare the sensor and location JSON. Save the ID to look it up later.
-4. Click **Resend exact payload**. A completed duplicate returns 200 with the original ID. Edit `Temperature.Celsius` and use **Send payload** to submit a correction. The worker flags different reports for the same device and time.
-
-The editor sends exactly what you type. Try invalid JSON to see the API’s error message.
-Resending uses the last submitted text, even when you have edited the current report.
+1. For the hosted demo, ask the owner to [start the worker](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop) and share a test key. Enter it in **Test API key**. Changing the key clears the receipt, event ID and last submitted body.
+2. Load a **Scenario** or click **Generate valid payload** for a fresh report. The optional **Account ID** affects generated reports only. Leave it blank to use the key’s account. Use a JavaScript safe integer if you set it.
+3. Click **Send payload**. **Delivery** shows the POST receipt. A fresh event returns 202. **Processing** polls by event ID and shows the saved sensor and location JSON when the event reaches `completed`.
+4. After completion, **Resend exact payload** returns 200 with the same ID and marks it as a duplicate. It resends the last submitted text, even if the editor changed. For a correction, change `Temperature.Celsius` and click **Send payload** with the same device and timestamp.
 
 ## Run locally
 
@@ -26,8 +23,8 @@ npm ci
 npm run dev -- --port 5173 --strictPort
 ```
 
-Open [localhost:5173](http://localhost:5173) and use `local-dev-api-key-0001` for the local samples.
-Expect the request panel to show `http://localhost:8000/api/webhook/tive`. Stop the server with Ctrl+C.
+Open [localhost:5173](http://localhost:5173). Use `local-dev-api-key-0001` for account 478 and `local-dev-api-key-0002` for account 999. Use account 999 for scenario 10.
+The default target is `http://localhost:8000/api/webhook/tive`. Stop the development server with Ctrl+C.
 
 To serve the production bundle in Docker, free port 5173 and run these commands from the sender root.
 
@@ -40,11 +37,11 @@ docker run --rm -p 127.0.0.1:5173:8080 mock-tive-sender
 
 | Variable | Default | Where to change it |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:8000` | Set the browser-accessible API origin in `.env.local` or at build time. Restart Vite or rebuild the site. |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | On the API, allow the exact page origin and restart the web service. |
+| `VITE_API_BASE_URL` | `http://localhost:8000` | Use an origin reachable from the browser in `.env.local` or at build time. Restart Vite or rebuild the site. |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | On the API, allow the exact page origin and recreate the Compose web container or redeploy the hosted API. |
 
-Vite embeds `VITE_` values in the public bundle. Enter the key only in the masked field.
-See [deployment settings](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md) for production URLs and browser connection policies.
+Vite embeds `VITE_` values in the public bundle. The sender keeps the test key in page memory and sends it as `X-API-Key`.
+For a hosted API URL change, update `connect-src` in [vercel.json](vercel.json) before rebuilding. See the [deployment settings](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#accounts-and-variables).
 
 ## Development
 
@@ -61,8 +58,11 @@ Start with [the editor](src/main.tsx), [HTTP client](src/api.ts) or [generator](
 
 | Symptom | Action |
 |---|---|
-| Connection or CORS error | Check the displayed host, the browser origin and the API’s allowed origins. Requests reject redirects. |
-| 401 or 403 | Check the key and the report’s explicit `AccountId`. Scenario 10 needs the second account. |
+| Connection or CORS error | Check the exact browser origin and the API’s allowed origins. Use the final API URL because the sender rejects redirects. |
+| 401 | Enter a valid key for this environment. |
+| 403 | Use the key matching `AccountId`. Scenario 10 specifies account 999. To test inheritance, generate a new report with **Account ID** blank. |
+| 404 | Use the submitting account’s key and the original event UUID. A different account also gets 404. |
 | 422 | Fix the field shown in the error. Scenario 2 has an invalid latitude. |
-| 429 | Wait for the limit to reset before retrying. |
-| Polling stops | After 18 checks, paste the event ID and click **Refresh**. If it stays pending, check the [worker](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop). |
+| 429 | Wait for the limit to reset before retrying. [Rate limits](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#rate-limits) |
+| Status unavailable or still pending | Automatic polling runs up to 18 checks. Confirm the [worker is running](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop), then paste the same event ID and click **Refresh**. |
+| Receipt unknown | Check connectivity and click **Resend exact payload**. If the API already saved it, the receipt uses the original ID. |
