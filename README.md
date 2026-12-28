@@ -1,59 +1,50 @@
-# Mock Tive sender
+# Mock Tive Sender
 
-Send a Tive tracking snapshot, inspect the HTTP receipt and follow the worker to the stored sensor and location pair.
-The application uses React, TypeScript, Vite and Vitest.
+Tive trackers report temperature and location during pharmaceutical shipments.
+This React app sends a report to the [PAXAFE API](https://github.com/BeckyZhang1/paxafe-integration-api) and displays the two readings once the worker saves them.
 
-[Hosted sender](https://mock-tive-sender-becky.vercel.app) · [API repository](https://github.com/BeckyZhang1/paxafe-integration-api) · [API documentation](https://paxafe-integration-api-becky.vercel.app/docs)
+[Open the sender](https://mock-tive-sender-becky.vercel.app) · [Explore the API](https://paxafe-integration-api-becky.vercel.app/docs) · [Check sample outcomes](https://github.com/BeckyZhang1/paxafe-integration-api#sample-outcomes)
 
-## Features
+## Try it
 
-- Load one of 13 original scenarios into an editable JSON body.
-- Generate a valid snapshot with a new IMEI and matching UTC and epoch timestamps.
-- Resend exactly the previous request body to check duplicate detection.
-- Poll the event, inspect warnings and compare both normalized readings.
+1. Enter the assigned **Test API key**. The page keeps it in memory. Changing it clears the receipt and resend buffer.
+2. Pick one of 13 scenarios or click **Generate valid payload**. Leave **Account ID** blank to inherit the account from the key. The field applies only to the next generated report.
+3. Click **Send payload**. A new report returns HTTP 202 and an event ID. Watch **Processing** for `completed`, then compare the sensor and location JSON. Save the ID to look it up later.
+4. Click **Resend exact payload**. A completed duplicate returns 200 with the original ID. Edit `Temperature.Celsius` and use **Send payload** to submit a correction. The worker flags different reports for the same device and time.
 
-See [sample outcomes](https://github.com/BeckyZhang1/paxafe-integration-api#sample-outcomes) and [mapping assumptions](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/ASSUMPTIONS.md).
+The editor sends exactly what you type. Try invalid JSON to see the API’s error message.
+Resending uses the last submitted text, even when you have edited the current report.
 
-## Quick start
+## Run locally
 
-1. Install Node.js 24 and npm. Start the [API stack](https://github.com/BeckyZhang1/paxafe-integration-api#quick-start), including the worker.
-2. Open the sender directory and run the following commands.
+Install Git, Node.js 24 and npm. Start the [local API and worker](https://github.com/BeckyZhang1/paxafe-integration-api#run-locally) first.
 
 ```sh
+git clone https://github.com/BeckyZhang1/mock-tive-sender.git
+cd mock-tive-sender
 npm ci
 npm run dev -- --port 5173 --strictPort
 ```
 
-3. Visit [localhost:5173](http://localhost:5173).
-4. When changing hosts, set VITE_API_BASE_URL in .env.local and restart Vite. Set SENDER_ORIGINS on the API to the exact page origin and restart the web service.
+Open [localhost:5173](http://localhost:5173) and use `local-dev-api-key-0001` for the local samples.
+Expect the request panel to show `http://localhost:8000/api/webhook/tive`. Stop the server with Ctrl+C.
 
-To serve the built assets with Docker instead, run the following from the sender directory.
+To serve the production bundle in Docker, free port 5173 and run these commands from the sender root.
 
 ```sh
 docker build --build-arg VITE_API_BASE_URL=http://localhost:8000 -t mock-tive-sender .
 docker run --rm -p 127.0.0.1:5173:8080 mock-tive-sender
 ```
 
-The browser must resolve the API host. Use a host port for local development and HTTPS for deployed origins.
-
-## Usage
-
-1. Enter the assigned key in the masked field. The page holds it in memory. Changing the key clears the previous receipt and resend buffer.
-2. Choose a scenario or select the account and click **Generate valid payload**. Changing the generator selector leaves the current editor contents and authenticated account intact.
-3. Edit the inner JSON if needed, then press **Send payload**. You can deliberately send malformed JSON to check error handling.
-4. Check the POST receipt, account, latency and UUID. Follow the processing panel for attempts, warnings and both outputs. Save the event ID to look up the result later.
-5. Press **Resend exact payload** to reuse the previous body, even after an edit. A completed duplicate returns 200 and the same ID. Use **Send payload** for a correction.
-
 ## Configuration
 
-| Variable | Where | Value |
+| Variable | Default | Where to change it |
 |---|---|---|
-| VITE_API_BASE_URL | Sender build | Defaults to http://localhost:8000. Use https://paxafe-integration-api-becky.vercel.app in production. |
-| SENDER_ORIGINS | API runtime | Exact browser origin. Use https://mock-tive-sender-becky.vercel.app in production. |
+| `VITE_API_BASE_URL` | `http://localhost:8000` | Set the browser-accessible API origin in `.env.local` or at build time. Restart Vite or rebuild the site. |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | On the API, allow the exact page origin and restart the web service. |
 
-All VITE_ values are public. Rebuild after changing the API origin.
-The API key enters the page at runtime and is sent in X-API-Key.
-See [deployment and worker controls](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md).
+Vite embeds `VITE_` values in the public bundle. Enter the key only in the masked field.
+See [deployment settings](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md) for production URLs and browser connection policies.
 
 ## Development
 
@@ -61,19 +52,17 @@ See [deployment and worker controls](https://github.com/BeckyZhang1/paxafe-integ
 npm run lint
 npm test
 npm run build
-npm run preview -- --port 5173 --strictPort
 ```
 
-- `src/main.tsx` owns the editor, receipt and result display.
-- `src/api.ts` handles authenticated requests, cancellation and bounded polling.
-- `src/generate.ts` creates synthetic readings and consistent derived units.
+ESLint checks the source. Vitest covers generation, requests and polling. TypeScript and Vite produce `dist/`.
+Start with [the editor](src/main.tsx), [HTTP client](src/api.ts) or [generator](src/generate.ts).
 
 ## Troubleshooting
 
-| Symptom | Cause | Action |
-|---|---|---|
-| Blank result or CORS failure | Unreachable API, domain redirect or origin mismatch | Open the displayed API docs, check the exact two origins and rebuild after a URL change. |
-| 401 | Missing or incorrect key | Enter the active key without surrounding whitespace. |
-| 403 | Body account conflicts with the key | Match AccountId to the assigned account. See [account checks](https://github.com/BeckyZhang1/paxafe-integration-api#api-reference). |
-| 429 | Per-account request quota reached | Wait for Retry-After before using the same body or refreshing the ID. |
-| Stays pending | Worker is stopped or delayed | Ask the operator to check the queue. Paste the event UUID and press Refresh after processing resumes. |
+| Symptom | Action |
+|---|---|
+| Connection or CORS error | Check the displayed host, the browser origin and the API’s allowed origins. Requests reject redirects. |
+| 401 or 403 | Check the key and the report’s explicit `AccountId`. Scenario 10 needs the second account. |
+| 422 | Fix the field shown in the error. Scenario 2 has an invalid latitude. |
+| 429 | Wait for the limit to reset before retrying. |
+| Polling stops | After 18 checks, paste the event ID and click **Refresh**. If it stays pending, check the [worker](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop). |
