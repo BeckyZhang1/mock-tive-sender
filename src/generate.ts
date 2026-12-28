@@ -10,13 +10,13 @@ function imei() {
   return digits.join("") + String((10 - (sum % 10)) % 10);
 }
 
-export function generate(account: number) {
+export function generate(account?: number) {
   const now = Date.now();
   const c = Math.round((2 + Math.random() * 6) * 100) / 100;
   const meters = Math.floor(Math.random() * 120);
   const id = imei();
   return {
-    AccountId: account,
+    ...(account === undefined ? {} : { AccountId: account }),
     DeviceId: id,
     DeviceName: "Cold-" + id.slice(-6),
     EntryTimeEpoch: now,

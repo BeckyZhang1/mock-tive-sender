@@ -24,7 +24,7 @@ const formatError = (err: {
 function App() {
   const [key, setKey] = useState("");
   const [sample, setSample] = useState("0");
-  const [account, setAccount] = useState(478);
+  const [account, setAccount] = useState("");
   const [body, setBody] = useState(pretty(payloads[0].payload));
   const [last, setLast] = useState<string>();
   const [ack, setAck] = useState<Result<Receipt>>();
@@ -36,10 +36,23 @@ function App() {
   useEffect(() => () => active.current?.abort(), []);
 
   function choose(index: string) {
+    if (
+      index === "new" &&
+      account &&
+      (!/^-?\d+$/.test(account) || !Number.isSafeInteger(Number(account)))
+    ) {
+      setNotice(
+        "Enter a whole, safe integer for Account ID or leave it blank.",
+      );
+      return;
+    }
+    setNotice("");
     setSample(index);
     setBody(
       pretty(
-        index === "new" ? generate(account) : payloads[Number(index)].payload,
+        index === "new"
+          ? generate(account === "" ? undefined : Number(account))
+          : payloads[Number(index)].payload,
       ),
     );
   }
@@ -172,19 +185,19 @@ function App() {
                 </select>
               </label>
               <label>
-                Next generated account
-                <select
+                Account ID
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="From API key"
                   value={account}
-                  onChange={(e) => setAccount(Number(e.target.value))}
-                >
-                  <option>478</option>
-                  <option>999</option>
-                </select>
+                  onChange={(e) => setAccount(e.target.value)}
+                />
               </label>
             </div>
             <p className="account-note">
-              The API key selects the account. The dropdown only affects newly
-              generated payloads.
+              Leave Account ID blank to use the key’s account. This field only
+              affects the next generated payload.
             </p>
             <div className="editor">
               <div className="bar">

@@ -49,15 +49,16 @@ describe("requests", () => {
     expect(mock).toHaveBeenCalledTimes(13);
   });
   it("generates coherent, distinct readings", () => {
-    const p = generate(478);
-    expect(p.AccountId).toBe(478);
+    expect(generate()).not.toHaveProperty("AccountId");
+    const p = generate(123);
+    expect(p.AccountId).toBe(123);
     expect(p.DeviceId).toMatch(/^\d{15}$/);
     expect(Date.parse(p.EntryTimeUtc)).toBe(p.EntryTimeEpoch);
     expect(p.Temperature.Fahrenheit).toBeCloseTo(
       32 + 1.8 * p.Temperature.Celsius,
       3,
     );
-    expect(generate(999).DeviceId).not.toBe(p.DeviceId);
+    expect(generate(456).DeviceId).not.toBe(p.DeviceId);
   });
 });
 
