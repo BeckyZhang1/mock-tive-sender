@@ -7,7 +7,7 @@ This React app sends a report to the [PAXAFE API](https://github.com/BeckyZhang1
 
 ## Try it
 
-1. The test API key for the hosted demo is provided separately in the submission. Enter it in **Test API key**. Changing the key clears the receipt, event ID and last submitted body.
+1. Use the account 478 key from the submission for this walkthrough. Use the account 999 key for scenario 10. Enter it in **Test API key**. Changing the key clears the receipt, event ID and last submitted body.
 2. Load a **Scenario** or click **Generate valid payload** for a fresh report. The optional **Account ID** affects generated reports only. Leave it blank to use the key’s account. Use a JavaScript safe integer if you set it.
 3. Click **Send payload**. **Delivery** shows the POST receipt. A fresh event returns 202. **Processing** polls by event ID and shows the saved sensor and location JSON when the event reaches `completed`.
 4. After completion, **Resend exact payload** returns 200 with the same ID and marks it as a duplicate. It resends the last submitted text, even if the editor changed. For a correction, change `Temperature.Celsius` and click **Send payload** with the same device and timestamp.
@@ -62,7 +62,7 @@ Start with [the editor](src/main.tsx), [HTTP client](src/api.ts) or [generator](
 | 401 | Enter a valid key for this environment. |
 | 403 | Use the key matching `AccountId`. Scenario 10 specifies account 999. To test inheritance, generate a new report with **Account ID** blank. |
 | 404 | Use the submitting account’s key and the original event UUID. A different account also gets 404. |
-| 422 | Fix the field shown in the error. Scenario 2 has an invalid latitude. |
+| 422 | Scenario 2 shows the allowed latitude range (−90 to 90). Change `Location.Latitude` to 45 and click **Send payload**. Use the request ID to trace the failure in the API logs. |
 | 429 | Wait for the limit to reset before retrying. [Rate limits](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#rate-limits) |
 | Status unavailable or still pending | Automatic polling runs up to 18 checks. Confirm the [worker is running](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop), then paste the same event ID and click **Refresh**. |
 | Receipt unknown | Check connectivity and click **Resend exact payload**. If the API already saved it, the receipt uses the original ID. |

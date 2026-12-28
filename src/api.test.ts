@@ -36,6 +36,21 @@ describe("requests", () => {
       fault: { code: "INVALID_JSON" },
     });
   });
+  it("preserves the validation hint and request ID for the delivery panel", async () => {
+    const fault = {
+      code: "INVALID_INPUT",
+      path: "Location.Latitude",
+      message: "Location.Latitude must be between -90 and 90, inclusive.",
+      request_id: "66da3961-17ef-4356-8fa9-aabe27cc428e",
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => reply(422, fault)));
+    const answer = await post(
+      JSON.stringify(payloads[1].payload),
+      "test key",
+      new AbortController().signal,
+    );
+    expect(answer).toMatchObject({ ok: false, http: 422, fault });
+  });
   it("sends every fixture without its wrapper", async () => {
     const mock = vi.fn(async () => reply(202, { status: "pending" }));
     vi.stubGlobal("fetch", mock);
