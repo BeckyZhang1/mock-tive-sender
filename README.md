@@ -3,11 +3,11 @@
 Tive trackers report temperature and location during pharmaceutical shipments.
 This React app sends a report to the [PAXAFE API](https://github.com/BeckyZhang1/paxafe-integration-api) and displays the two readings once the worker saves them.
 
-[Open the sender](https://mock-tive-sender-becky.vercel.app) · [Explore the API](https://paxafe-integration-api-becky.vercel.app/docs) · [Check sample outcomes](https://github.com/BeckyZhang1/paxafe-integration-api#sample-outcomes)
+[Open the sender](https://mock-tive-sender-becky.vercel.app) · [API root](https://paxafe-integration-api-becky.vercel.app/) · [Swagger UI](https://paxafe-integration-api-becky.vercel.app/docs) · [Check sample outcomes](https://github.com/BeckyZhang1/paxafe-integration-api#sample-outcomes)
 
 ## Try it
 
-1. For the hosted demo, ask the owner to [start the worker](https://github.com/BeckyZhang1/paxafe-integration-api/blob/main/DEPLOYMENT.md#start-and-stop) and share a test key. Enter it in **Test API key**. Changing the key clears the receipt, event ID and last submitted body.
+1. The test API key for the hosted demo is provided separately in the submission. Enter it in **Test API key**. Changing the key clears the receipt, event ID and last submitted body.
 2. Load a **Scenario** or click **Generate valid payload** for a fresh report. The optional **Account ID** affects generated reports only. Leave it blank to use the key’s account. Use a JavaScript safe integer if you set it.
 3. Click **Send payload**. **Delivery** shows the POST receipt. A fresh event returns 202. **Processing** polls by event ID and shows the saved sensor and location JSON when the event reaches `completed`.
 4. After completion, **Resend exact payload** returns 200 with the same ID and marks it as a duplicate. It resends the last submitted text, even if the editor changed. For a correction, change `Temperature.Celsius` and click **Send payload** with the same device and timestamp.
